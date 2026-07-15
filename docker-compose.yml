@@ -1,0 +1,75 @@
+services:
+  minio:
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    ports:
+      - "9002:9000"
+      - "9003:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - minio_data:/data
+    networks:
+      - pipeline-net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  llm:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda
+    command: >
+      -m /models/Llama-3.2-3B-Instruct-Q4_K_M.gguf
+      --host 0.0.0.0 --port 8080
+      -ngl 999
+      -c 4096
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./models:/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    networks:
+      - pipeline-net
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: docuser
+      POSTGRES_PASSWORD: docpass
+      POSTGRES_DB: docpipeline
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - pipeline-net
+
+  docling-worker:
+    build: ./docling-worker
+    ports:
+      - "8000:8000"
+    environment:
+      # Persist HuggingFace model cache so Docling models aren't
+      # re-downloaded on every container restart/rebuild.
+      HF_HOME: /root/.cache/huggingface
+    volumes:
+      - hf_cache:/root/.cache/huggingface
+    depends_on:
+      - minio
+      - llm
+      - postgres
+    networks:
+      - pipeline-net
+
+volumes:
+  minio_data:
+  postgres_data:
+  hf_cache:
+
+networks:
+  pipeline-net:

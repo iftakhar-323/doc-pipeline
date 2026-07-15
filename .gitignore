@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+.eggs/
+*.egg
+
+# Backend venv / build artifacts
+docling-worker/venv/
+docling-worker/.venv/
+docling-worker/dist/
+docling-worker/build/
+docling-worker/*.egg-info/
+
+# Docling runtime outputs (recreated in-container)
+docling-worker/outputs/
+docling-worker/output.md
+docling-worker/downloads/
+docling-worker/downloaded_*.pdf
+
+# MinIO bucket data (mounted volume, never source)
+.puku/
+*.log
+*.swp
+.DS_Store
+
+# Node / Next.js
+doc-pipeline-frontend/node_modules/
+doc-pipeline-frontend/.next/
+doc-pipeline-frontend/.turbo/
+doc-pipeline-frontend/.swc/
+doc-pipeline-frontend/.env.local
+doc-pipeline-frontend/.env*.local
+doc-pipeline-frontend/coverage/
+doc-pipeline-frontend/.puku/
+doc-pipeline-frontend/.vercel/
+
+# Local model files (large; tracked separately or fetched at build time)
+models/*.gguf
+models/*.bin
+models/*.safetensors
+
+# Editor / OS
+.idea/
+.vscode/
+*.iml
+Thumbs.db
